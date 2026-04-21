@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Convergy — Rep Command Center</title>
+  <meta name="description" content="Sistema de gestão de representantes comerciais externos da Convergy. Controle total da prospecção, território e performance.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <!-- App Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- App Shell -->
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__header">
+        <a href="#" class="sidebar__logo" onclick="app.navigate('dashboard'); return false;">
+          <img src="logo.png" alt="Convergy" class="sidebar__logo-img">
+        </a>
+        <button class="sidebar__toggle" id="sidebarToggle" onclick="app.toggleSidebar()" aria-label="Toggle sidebar">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      
+      <nav class="sidebar__nav" id="sidebarNav">
+        <a href="#" class="sidebar__link active" data-page="dashboard" onclick="app.navigate('dashboard'); return false;">
+          <span class="sidebar__icon">📊</span>
+          <span class="sidebar__label">Dashboard</span>
+        </a>
+        <a href="#" class="sidebar__link" data-page="map" onclick="app.navigate('map'); return false;">
+          <span class="sidebar__icon">🗺️</span>
+          <span class="sidebar__label">Mapa</span>
+        </a>
+        <a href="#" class="sidebar__link" data-page="reps" onclick="app.navigate('reps'); return false;">
+          <span class="sidebar__icon">👥</span>
+          <span class="sidebar__label">Representantes</span>
+        </a>
+        <a href="#" class="sidebar__link" data-page="pipeline" onclick="app.navigate('pipeline'); return false;">
+          <span class="sidebar__icon">📈</span>
+          <span class="sidebar__label">Pipeline</span>
+        </a>
+        <a href="#" class="sidebar__link" data-page="leads" onclick="app.navigate('leads'); return false;">
+          <span class="sidebar__icon">📋</span>
+          <span class="sidebar__label">Leads</span>
+        </a>
+        <a href="#" class="sidebar__link" data-page="commissions" onclick="app.navigate('commissions'); return false;">
+          <span class="sidebar__icon">💰</span>
+          <span class="sidebar__label">Comissões</span>
+        </a>
+        <a href="#" class="sidebar__link" data-page="finance" onclick="app.navigate('finance'); return false;">
+          <span class="sidebar__icon">🏛️</span>
+          <span class="sidebar__label">Finanças</span>
+        </a>
+        <a href="#" class="sidebar__link" data-page="training" onclick="app.navigate('training'); return false;">
+          <span class="sidebar__icon">🎓</span>
+          <span class="sidebar__label">Formação</span>
+        </a>
+        <a href="#" class="sidebar__link" data-page="ranking" onclick="app.navigate('ranking'); return false;">
+          <span class="sidebar__icon">🏆</span>
+          <span class="sidebar__label">Ranking</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar__footer">
+        <a href="#" class="sidebar__link" onclick="app.openSettingsModal(); return false;" style="margin-bottom: var(--sp-2);">
+          <span class="sidebar__icon">⚙️</span>
+          <span class="sidebar__label">Configurações</span>
+        </a>
+        <div class="sidebar__version">v1.0 — Rep Command Center</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main" id="mainContent">
+      <!-- Top Bar -->
+      <header class="topbar" id="topbar">
+        <div class="topbar__left">
+          <button class="topbar__menu-btn" id="mobileMenuBtn" onclick="app.toggleSidebar()" aria-label="Menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <h1 class="topbar__title" id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar__right">
+          <div class="topbar__search">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="text" placeholder="Pesquisar..." class="topbar__search-input" id="globalSearch" oninput="app.globalSearch(this.value)">
+          </div>
+          <button class="topbar__notif" id="notifBtn" onclick="app.toggleNotifications()">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2a6 6 0 00-6 6v3l-1.5 2h15L16 11V8a6 6 0 00-6-6z" stroke="currentColor" stroke-width="1.5"/><path d="M8 17a2 2 0 004 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span class="topbar__notif-badge" id="notifBadge">0</span>
+          </button>
+          <div class="topbar__user" id="topbarUser" onclick="AuthModule.logout && AuthModule.logout()">
+            <div class="topbar__user-info">
+              <div class="topbar__user-name" id="userName">Carregando...</div>
+              <div class="topbar__user-role" id="userRole">...</div>
+            </div>
+            <div class="avatar avatar--sm" id="userAvatar">?</div>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Page Content -->
+      <div class="page-content" id="pageContent">
+        <!-- Dynamic content rendered here -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Container -->
+  <div class="modal-overlay" id="modalOverlay" onclick="app.closeModal()">
+    <div class="modal" id="modal" onclick="event.stopPropagation()">
+      <div class="modal__header" id="modalHeader"></div>
+      <div class="modal__body" id="modalBody"></div>
+      <div class="modal__footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="data/regions.js"></script>
+  <script src="data/seed.js"></script>
+  <script src="components/charts.js"></script>
+  <script src="modules/dashboard.js"></script>
+  <script src="modules/map.js"></script>
+  <script src="modules/reps.js"></script>
+  <script src="modules/pipeline.js"></script>
+  <script src="modules/leads.js"></script>
+  <script src="modules/commissions.js"></script>
+  <script src="modules/finance.js"></script>
+  <script src="modules/training.js"></script>
+  <script src="modules/ranking.js"></script>
+  <script src="modules/auth.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

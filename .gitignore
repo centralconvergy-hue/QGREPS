@@ -1,0 +1,5 @@
+# Convergy Rep Command Center - Dados
+*.log
+node_modules/
+.DS_Store
+Thumbs.db
